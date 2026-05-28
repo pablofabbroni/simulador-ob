@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía Estratégica — Opciones Binarias</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0e11;
+  --bg2: #13151a;
+  --bg3: #1a1c23;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8e6df;
+  --muted: #6b6a64;
+  --accent: #c8f03a;
+  --accent2: #3af0b4;
+  --danger: #f05a3a;
+  --warning: #f0b83a;
+  --info: #3ab4f0;
+  --font-head: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+/* Layout */
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 2rem 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.logo {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 16px;
+  padding: 0 1.5rem 2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+  letter-spacing: -.02em;
+}
+.logo span { color: var(--accent); }
+.nav-section { padding: 0 1rem; margin-bottom: .5rem; }
+.nav-label { font-size: 10px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; padding: .5rem .5rem .3rem; }
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: .5rem .75rem;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 6px;
+  text-align: left;
+  transition: all .15s;
+}
+.nav-btn:hover { background: var(--bg3); color: var(--text); }
+.nav-btn.active { background: rgba(200,240,58,.1); color: var(--accent); }
+.nav-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.main { padding: 2.5rem 2rem; max-width: 900px; }
+
+/* Sections */
+.section { display: none; animation: fadein .2s ease; }
+.section.active { display: block; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Typography */
+h1 { font-family: var(--font-head); font-size: 28px; font-weight: 800; letter-spacing: -.03em; margin-bottom: .4rem; }
+h2 { font-family: var(--font-head); font-size: 18px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 1rem; }
+h3 { font-family: var(--font-head); font-size: 14px; font-weight: 600; margin-bottom: .6rem; }
+.page-sub { color: var(--muted); font-size: 12px; margin-bottom: 2rem; }
+
+/* Cards */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.card-accent-green { border-left: 3px solid var(--accent); }
+.card-accent-red { border-left: 3px solid var(--danger); }
+.card-accent-amber { border-left: 3px solid var(--warning); }
+.card-accent-blue { border-left: 3px solid var(--info); }
+
+/* Pills */
+.pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.pill-green { background: rgba(200,240,58,.15); color: var(--accent); }
+.pill-red { background: rgba(240,90,58,.15); color: var(--danger); }
+.pill-amber { background: rgba(240,184,58,.15); color: var(--warning); }
+.pill-blue { background: rgba(58,180,240,.15); color: var(--info); }
+.pill-muted { background: var(--bg3); color: var(--muted); }
+
+/* Metrics row */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 1.5rem; }
+.metric { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: .75rem 1rem; }
+.metric-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+.metric-val { font-family: var(--font-head); font-size: 22px; font-weight: 700; }
+.metric-val.green { color: var(--accent); }
+.metric-val.red { color: var(--danger); }
+.metric-val.amber { color: var(--warning); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; padding: .5rem .75rem; border-bottom: 1px solid var(--border); }
+td { padding: .55rem .75rem; border-bottom: 1px solid var(--border); color: var(--text); font-size: 12px; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.02); }
+
+/* Stage tabs */
+.stages { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+.stage-tab {
+  padding: .35rem .9rem;
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  background: none;
+  color: var(--muted);
+  transition: all .15s;
+}
+.stage-tab:hover { border-color: var(--accent); color: var(--accent); }
+.stage-tab.active { background: var(--accent); color: #0d0e11; border-color: var(--accent); font-weight: 500; }
+
+/* Simulator */
+.sim-row { display: flex; align-items: center; gap: 12px; margin-bottom: .85rem; }
+.sim-row label { color: var(--muted); min-width: 110px; font-size: 11px; }
+.sim-row input[type=range] {
+  flex: 1;
+  appearance: none;
+  background: var(--bg3);
+  height: 3px;
+  border-radius: 2px;
+  outline: none;
+}
+.sim-row input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.sim-row .val { min-width: 54px; text-align: right; color: var(--accent); font-size: 12px; }
+.sim-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 1rem; }
+
+/* Operations log */
+.op-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+input[type=number], input[type=text], select {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: .5rem .75rem;
+  outline: none;
+  transition: border .15s;
+  width: 100%;
+}
+input:focus, select:focus { border-color: var(--accent); }
+select option { background: var(--bg2); }
+.btn {
+  padding: .5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-primary { background: var(--accent); color: #0d0e11; font-weight: 500; }
+.btn-primary:hover { background: #d4f54a; }
+.btn-danger { background: rgba(240,90,58,.15); color: var(--danger); border: 1px solid rgba(240,90,58,.3); }
+.btn-danger:hover { background: rgba(240,90,58,.25); }
+.btn-sm { padding: .3rem .6rem; font-size: 11px; }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border2); }
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); background: var(--bg3); }
+
+/* Log list */
+.op-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
+.op-item {
+  display: grid;
+  grid-template-columns: 28px 1fr 80px 80px 80px 28px;
+  align-items: center;
+  gap: 8px;
+  padding: .6rem .75rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.op-num { color: var(--muted); font-size: 11px; }
+.op-result { text-align: right; font-weight: 500; }
+.op-result.win { color: var(--accent); }
+.op-result.loss { color: var(--danger); }
+.op-del { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 14px; }
+.op-del:hover { color: var(--danger); }
+
+/* Status bar */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: .75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 12px;
+}
+.status-ok { background: rgba(200,240,58,.07); border: 1px solid rgba(200,240,58,.2); color: var(--accent); }
+.status-warn { background: rgba(240,184,58,.07); border: 1px solid rgba(240,184,58,.2); color: var(--warning); }
+.status-stop { background: rgba(240,90,58,.07); border: 1px solid rgba(240,90,58,.3); color: var(--danger); }
+
+/* Checklist */
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: .75rem 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.check-item:last-child { border-bottom: none; }
+.check-item.checked { opacity: .5; }
+.check-box {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--border2);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+}
+.check-item.checked .check-box { background: var(--accent); border-color: var(--accent); }
+.check-mark { color: #0d0e11; font-size: 11px; display: none; }
+.check-item.checked .check-mark { display: block; }
+.check-text { font-size: 13px; }
+.check-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* Decision banner */
+.decision { text-align: center; padding: 1.5rem; border-radius: 10px; margin-top: 1rem; }
+.decision-go { background: rgba(200,240,58,.1); border: 1px solid rgba(200,240,58,.3); }
+.decision-stop { background: rgba(240,90,58,.1); border: 1px solid rgba(240,90,58,.3); }
+.decision-caution { background: rgba(240,184,58,.1); border: 1px solid rgba(240,184,58,.3); }
+.decision h2 { font-size: 22px; margin-bottom: .4rem; }
+.decision p { color: var(--muted); font-size: 12px; }
+
+/* Session summary */
+.session-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+
+/* Divider */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 2px; }
+
+/* Footer nav */
+.sidebar-footer { margin-top: auto; padding: 1rem 1.5rem 0; border-top: 1px solid var(--border); }
+.version { font-size: 10px; color: var(--muted); }
+
+/* Responsive */
+@media (max-width: 640px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 1.5rem 1rem; }
+  .op-form { grid-template-columns: 1fr 1fr; }
+  .sim-results { grid-template-columns: 1fr 1fr; }
+  .op-item { grid-template-columns: 28px 1fr 70px 70px 28px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">BINARY<span>OPS</span></div>
+  <div class="nav-section">
+    <div class="nav-label">Panel</div>
+    <button class="nav-btn active" onclick="goTo('session')"><span class="nav-dot"></span>Sesión activa</button>
+    <button class="nav-btn" onclick="goTo('checker')"><span class="nav-dot"></span>Checklist operativo</button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Herramientas</div>
+    <button class="nav-btn" onclick="goTo('simulator')"><span class="nav-dot"></span>Simulador</button>
+    <button class="nav-btn" onclick="goTo('history')"><span class="nav-dot"></span>Historial</button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Estrategia</div>
+    <button class="nav-btn" onclick="goTo('stages')"><span class="nav-dot"></span>Etapas de escalado</button>
+    <button class="nav-btn" onclick="goTo('rules')"><span class="nav-dot"></span>Reglas del sistema</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="version">v1.0 · Win rate &gt;65% · Payout &gt;85%</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ===== SESIÓN ACTIVA ===== -->
+  <div class="section active" id="sec-session">
+    <h1>Sesión activa</h1>
+    <p class="page-sub">Registrá cada operación. El sistema gestiona el riesgo automáticamente.</p>
+
+    <!-- Config inicial -->
+    <div class="card" id="config-card">
+      <h3>Capital de sesión</h3>
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div class="form-group">
+          <label>Capital inicial ($)</label>
+          <input type="number" id="session-cap" value="200" min="1" step="1" style="width:130px" oninput="updateSessionConfig()">
+        </div>
+        <div class="form-group">
+          <label>% por operación</label>
+          <input type="number" id="session-pct" value="5" min="1" max="20" step="0.5" style="width:90px" oninput="updateSessionConfig()">
+        </div>
+        <div class="form-group">
+          <label>Payout (%)</label>
+          <input type="number" id="session-payout" value="85" min="50" max="99" style="width:90px" oninput="updateSessionConfig()">
+        </div>
+        <button class="btn btn-primary" onclick="initSession()">Iniciar sesión</button>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status-bar status-ok" id="status-bar">
+      <strong id="status-icon">●</strong>
+      <span id="status-msg">Configurá el capital para comenzar</span>
+    </div>
+
+    <!-- Métricas sesión -->
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Capital actual</div>
+        <div class="metric-val" id="m-capital">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">P&L sesión</div>
+        <div class="metric-val" id="m-pnl">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Operaciones</div>
+        <div class="metric-val" id="m-ops">0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Racha actual</div>
+        <div class="metric-val" id="m-streak">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Win rate sesión</div>
+        <div class="metric-val" id="m-wr">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Próxima entrada</div>
+        <div class="metric-val green" id="m-next">—</div>
+      </div>
+    </div>
+
+    <!-- Formulario nueva operación -->
+    <div class="card" id="op-form-card" style="display:none">
+      <h3>Registrar operación</h3>
+      <div class="op-form">
+        <div class="form-group">
+          <label>Entrada ($)</label>
+          <input type="number" id="op-entry" min="0.01" step="0.01" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label>Resultado</label>
+          <select id="op-result" onchange="calcOpResult()">
+            <option value="win">✓ Ganancia</option>
+            <option value="loss">✗ Pérdida</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Monto resultante ($)</label>
+          <input type="number" id="op-amount" step="0.01" placeholder="Auto" readonly style="opacity:.7">
+        </div>
+        <button class="btn btn-primary" onclick="addOp()">+ Agregar</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:11px;color:var(--muted)">Entrada sugerida:</span>
+        <span class="pill pill-green" id="suggested-entry">—</span>
+        <span style="font-size:11px;color:var(--muted);margin-left:8px">Martingala disponible:</span>
+        <span class="pill" id="marti-status">—</span>
+        <button class="btn btn-sm btn-ghost" onclick="useMartingale()" id="marti-btn" style="display:none">Usar martingala</button>
+      </div>
+    </div>
+
+    <!-- Lista de operaciones -->
+    <div id="op-list-wrap" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+        <h3 style="margin:0">Operaciones de hoy</h3>
+        <button class="btn btn-sm btn-danger" onclick="resetSession()">Nueva sesión</button>
+      </div>
+      <div class="op-list" id="op-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== CHECKLIST ===== -->
+  <div class="section" id="sec-checker">
+    <h1>Checklist operativo</h1>
+    <p class="page-sub">Completalo antes de cada operación. Define si debés entrar o esperar.</p>
+
+    <div class="card">
+      <div id="checklist-items"></div>
+    </div>
+
+    <div id="decision-box"></div>
+
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn btn-ghost" onclick="resetChecklist()">Reiniciar checklist</button>
+    </div>
+  </div>
+
+  <!-- ===== SIMULADOR ===== -->
+  <div class="section" id="sec-simulator">
+    <h1>Simulador deterministico</h1>
+    <p class="page-sub">Proyección basada en EV (valor esperado). Resultados consistentes sin aleatoriedad.</p>
+
+    <div class="card">
+      <div class="sim-row">
+        <label>Capital inicial ($)</label>
+        <input type="range" id="s-cap" min="50" max="500" step="10" value="200" oninput="runSim()">
+        <span class="val" id="s-cap-l">$200</span>
+      </div>
+      <div class="sim-row">
+        <label>Operaciones / día</label>
+        <input type="range" id="s-ops" min="1" max="12" step="1" value="4" oninput="runSim()">
+        <span class="val" id="s-ops-l">4</span>
+      </div>
+      <div class="sim-row">
+        <label>Win rate (%)</label>
+        <input type="range" id="s-wr" min="50" max="80" step="1" value="65" oninput="runSim()">
+        <span class="val" id="s-wr-l">65%</span>
+      </div>
+      <div class="sim-row">
+        <label>Payout (%)</label>
+        <input type="range" id="s-pay" min="70" max="98" step="1" value="85" oninput="runSim()">
+        <span class="val" id="s-pay-l">85%</span>
+      </div>
+      <div class="sim-row">
+        <label>% entrada</label>
+        <input type="range" id="s-risk" min="1" max="15" step="0.5" value="5" oninput="runSim()">
+        <span class="val" id="s-risk-l">5%</span>
+      </div>
+      <div class="sim-row">
+        <label>Días de trading</label>
+        <input type="range" id="s-days" min="5" max="90" step="5" value="30" oninput="runSim()">
+        <span class="val" id="s-days-l">30</span>
+      </div>
+    </div>
+
+    <div class="sim-results" id="sim-results"></div>
+
+    <div class="card" style="margin-top:1rem">
+      <h3>Proyección diaria</h3>
+      <div id="sim-table"></div>
+    </div>
+  </div>
+
+  <!-- ===== HISTORIAL ===== -->
+  <div class="section" id="sec-history">
+    <h1>Historial global</h1>
+    <p class="page-sub">Todas las operaciones registradas en este dispositivo.</p>
+    <div class="metrics" id="hist-metrics"></div>
+    <div class="card">
+      <div id="hist-list"></div>
+    </div>
+    <div style="margin-top:1rem">
+      <button class="btn btn-danger btn-sm" onclick="clearHistory()">Borrar historial</button>
+    </div>
+  </div>
+
+  <!-- ===== ETAPAS ===== -->
+  <div class="section" id="sec-stages">
+    <h1>Etapas de escalado</h1>
+    <p class="page-sub">Sistema de 4 etapas progresivas. Escalás solo cuando consolidás resultados.</p>
+
+    <div class="stages">
+      <button class="stage-tab active" onclick="showStage(0)">Etapa 1</button>
+      <button class="stage-tab" onclick="showStage(1)">Etapa 2</button>
+      <button class="stage-tab" onclick="showStage(2)">Etapa 3</button>
+      <button class="stage-tab" onclick="showStage(3)">Etapa 4</button>
+    </div>
+    <div class="card" id="stage-card"></div>
+
+    <hr class="divider">
+    <h2>Resumen comparativo</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Etapa</th><th>Capital</th><th>Entrada</th><th>Martingala</th><th>Stop diario</th><th>TP diario</th>
+        </tr>
+        <tr><td><span class="pill pill-muted">1 — Consolidación</span></td><td>Inicio hasta +50%</td><td>5%</td><td>1× permitida</td><td>–10%</td><td>+15%</td></tr>
+        <tr><td><span class="pill pill-blue">2 — Crecimiento</span></td><td>+50% a +150%</td><td>6–7%</td><td>1× permitida</td><td>–10%</td><td>+20%</td></tr>
+        <tr><td><span class="pill pill-amber">3 — Aceleración</span></td><td>+150% a +400%</td><td>7–8%</td><td>Opcional</td><td>–8%</td><td>+25%</td></tr>
+        <tr><td><span class="pill pill-green">4 — Preservación</span></td><td>+400% o más</td><td>5%</td><td>No recomendada</td><td>–6%</td><td>+15%</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== REGLAS ===== -->
+  <div class="section" id="sec-rules">
+    <h1>Reglas del sistema</h1>
+    <p class="page-sub">Marco de gestión de riesgo. Seguirlas es no-negociable.</p>
+
+    <div class="card card-accent-green">
+      <h3>Entrada base</h3>
+      <p>Siempre el <strong>5% del capital actual</strong> (no del inicial). Al recalcular en cada operación, el interés compuesto trabaja automáticamente. Al crecer la cuenta, la entrada crece en valor absoluto aunque el porcentaje sea el mismo.</p>
+    </div>
+    <div class="card card-accent-amber">
+      <h3>Martingala controlada (1 sola vez)</h3>
+      <p>Tras una pérdida, podés doblar la entrada en la siguiente operación (10% del capital de sesión). Si esa también se pierde, <strong>para la sesión</strong>. Nunca dos martingalas seguidas. Probabilidad de perder dos con +65% WR: menor al 12%.</p>
+    </div>
+    <div class="card card-accent-red">
+      <h3>Stop loss diario: –10%</h3>
+      <p>Si el capital cae un 10% respecto al inicio de la sesión, cerrás el día. Sin excepciones. No buscás recuperar. El mercado estará mañana.</p>
+    </div>
+    <div class="card card-accent-blue">
+      <h3>Take profit diario: +15%</h3>
+      <p>Al alcanzar +15%, podés seguir solo si lo decidís conscientemente y en frío. La recomendación es parar o reducir el tamaño de entrada a la mitad. La euforia es el peor ejecutor.</p>
+    </div>
+    <div class="card card-accent-amber">
+      <h3>Drawdown máximo de cuenta: –20%</h3>
+      <p>Si el capital total cae un 20% desde su máximo histórico, pausa de 48–72 horas y revisión de la estrategia de entrada. No es gestión del día, es gestión de la cuenta.</p>
+    </div>
+    <div class="card">
+      <h3>Por qué funciona con tu perfil</h3>
+      <p style="margin-bottom:.6rem">Con <strong>win rate &gt;65%</strong> y <strong>payout &gt;85%</strong>, el valor esperado por operación es:</p>
+      <div style="background:var(--bg3);border-radius:6px;padding:.75rem 1rem;font-family:var(--font-mono);font-size:13px;color:var(--accent)">
+        EV = (0.65 × 0.85) − (0.35 × 1) = 0.5525 − 0.35 = <strong>+20.25% por operación</strong>
+      </div>
+      <p style="margin-top:.6rem;color:var(--muted);font-size:12px">Ese EV positivo es la base que hace viable el escalado. Sin ventaja matemática, ninguna gestión de riesgo salva la cuenta a largo plazo.</p>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+// ===== STATE =====
+let session = {
+  active: false,
+  capitalStart: 0,
+  capitalCurrent: 0,
+  pct: 5,
+  payout: 85,
+  ops: [],
+  martingaleAvailable: true,
+  lastWasLoss: false,
+  martingaleUsed: false
+};
+
+let allOps = JSON.parse(localStorage.getItem('binaryops_history') || '[]');
+
+// ===== NAVIGATION =====
+function goTo(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'history') renderHistory();
+  if (id === 'simulator') runSim();
+  if (id === 'stages') showStage(0);
+  if (id === 'checker') renderChecklist();
+}
+
+// ===== SESSION =====
+function initSession() {
+  const cap = parseFloat(document.getElementById('session-cap').value);
+  const pct = parseFloat(document.getElementById('session-pct').value);
+  const pay = parseFloat(document.getElementById('session-payout').value);
+  if (!cap || cap <= 0) return;
+  session = {
+    active: true,
+    capitalStart: cap,
+    capitalCurrent: cap,
+    pct, payout: pay,
+    ops: [],
+    martingaleAvailable: true,
+    lastWasLoss: false,
+    martingaleUsed: false
+  };
+  document.getElementById('config-card').style.display = 'none';
+  document.getElementById('op-form-card').style.display = 'block';
+  document.getElementById('op-list-wrap').style.display = 'block';
+  updateSessionUI();
+  suggestEntry();
+}
+
+function updateSessionConfig() {
+  if (!session.active) return;
+  session.pct = parseFloat(document.getElementById('session-pct').value) || 5;
+  session.payout = parseFloat(document.getElementById('session-payout').value) || 85;
+  updateSessionUI();
+}
+
+function suggestEntry() {
+  const base = +(session.capitalCurrent * session.pct / 100).toFixed(2);
+  document.getElementById('op-entry').value = base;
+  document.getElementById('suggested-entry').textContent = '$' + base.toFixed(2) + ' (' + session.pct + '%)';
+  calcOpResult();
+  // Martingale
+  const canMarti = session.lastWasLoss && !session.martingaleUsed;
+  document.getElementById('marti-status').textContent = canMarti ? 'Disponible' : (session.martingaleUsed ? 'Ya usada hoy' : 'N/A');
+  document.getElementById('marti-status').className = 'pill ' + (canMarti ? 'pill-amber' : 'pill-muted');
+  document.getElementById('marti-btn').style.display = canMarti ? 'inline-block' : 'none';
+}
+
+function useMartingale() {
+  const base = +(session.capitalCurrent * session.pct / 100 * 2).toFixed(2);
+  document.getElementById('op-entry').value = base;
+  calcOpResult();
+}
+
+function calcOpResult() {
+  const entry = parseFloat(document.getElementById('op-entry').value) || 0;
+  const result = document.getElementById('op-result').value;
+  if (result === 'win') {
+    document.getElementById('op-amount').value = +(entry * session.payout / 100).toFixed(2);
+  } else {
+    document.getElementById('op-amount').value = (-entry).toFixed(2);
+  }
+}
+
+function addOp() {
+  if (!session.active) return;
+  const entry = parseFloat(document.getElementById('op-entry').value);
+  const result = document.getElementById('op-result').value;
+  const amount = parseFloat(document.getElementById('op-amount').value);
+  if (!entry || entry <= 0) return;
+
+  // Check if martingale
+  const base = session.capitalCurrent * session.pct / 100;
+  const isMarti = entry > base * 1.4;
+
+  const op = {
+    n: session.ops.length + 1,
+    entry: entry,
+    result: result,
+    amount: amount,
+    capitalBefore: session.capitalCurrent,
+    capitalAfter: +(session.capitalCurrent + amount).toFixed(2),
+    isMarti,
+    ts: Date.now()
+  };
+
+  session.capitalCurrent = op.capitalAfter;
+  session.lastWasLoss = result === 'loss';
+  if (isMarti) session.martingaleUsed = true;
+  session.ops.push(op);
+
+  // Save to global history
+  allOps.push({ ...op, sessionStart: session.capitalStart });
+  localStorage.setItem('binaryops_history', JSON.stringify(allOps));
+
+  renderOps();
+  updateSessionUI();
+  suggestEntry();
+  document.getElementById('op-result').value = 'win';
+  calcOpResult();
+}
+
+function deleteOp(n) {
+  const idx = session.ops.findIndex(o => o.n === n);
+  if (idx === -1) return;
+  const op = session.ops[idx];
+  session.capitalCurrent = op.capitalBefore;
+  session.ops.splice(idx, 1);
+  // reindex
+  session.ops.forEach((o, i) => o.n = i + 1);
+  updateSessionUI();
+  renderOps();
+  suggestEntry();
+}
+
+function renderOps() {
+  const list = document.getElementById('op-list');
+  if (session.ops.length === 0) { list.innerHTML = '<div style="color:var(--muted);text-align:center;padding:1.5rem;font-size:12px">Sin operaciones aún</div>'; return; }
+  list.innerHTML = [...session.ops].reverse().map(o => `
+    <div class="op-item">
+      <span class="op-num">#${o.n}</span>
+      <span>
+        ${o.isMarti ? '<span class="pill pill-amber" style="margin-right:4px">2×</span>' : ''}
+        $${o.entry.toFixed(2)} entrada
+      </span>
+      <span style="color:var(--muted)">→ $${o.capitalAfter.toFixed(2)}</span>
+      <span class="op-result ${o.result}">${o.result === 'win' ? '+$' + o.amount.toFixed(2) : '-$' + Math.abs(o.amount).toFixed(2)}</span>
+      <span class="pill ${o.result === 'win' ? 'pill-green' : 'pill-red'}">${o.result === 'win' ? 'WIN' : 'LOSS'}</span>
+      <button class="op-del" onclick="deleteOp(${o.n})">✕</button>
+    </div>
+  `).join('');
+}
+
+function updateSessionUI() {
+  if (!session.active) return;
+  const pnl = session.capitalCurrent - session.capitalStart;
+  const pnlPct = (pnl / session.capitalStart * 100);
+  const wins = session.ops.filter(o => o.result === 'win').length;
+  const wr = session.ops.length > 0 ? Math.round(wins / session.ops.length * 100) : 0;
+  const streak = getStreak();
+
+  document.getElementById('m-capital').textContent = '$' + session.capitalCurrent.toFixed(2);
+  document.getElementById('m-capital').className = 'metric-val';
+
+  const pnlEl = document.getElementById('m-pnl');
+  pnlEl.textContent = (pnl >= 0 ? '+' : '') + '$' + pnl.toFixed(2) + ' (' + (pnl >= 0 ? '+' : '') + pnlPct.toFixed(1) + '%)';
+  pnlEl.className = 'metric-val ' + (pnl >= 0 ? 'green' : 'red');
+
+  document.getElementById('m-ops').textContent = session.ops.length;
+  document.getElementById('m-streak').textContent = streak.label;
+  document.getElementById('m-streak').className = 'metric-val ' + streak.color;
+  document.getElementById('m-wr').textContent = session.ops.length > 0 ? wr + '%' : '—';
+  document.getElementById('m-next').textContent = '$' + (session.capitalCurrent * session.pct / 100).toFixed(2);
+
+  // Status bar
+  const stopPct = -10;
+  const tpPct = 15;
+  const sb = document.getElementById('status-bar');
+  const sm = document.getElementById('status-msg');
+
+  if (pnlPct <= stopPct) {
+    sb.className = 'status-bar status-stop';
+    sm.textContent = '⛔ STOP DIARIO alcanzado (–10%). Cerrá la sesión por hoy.';
+  } else if (pnlPct >= tpPct) {
+    sb.className = 'status-bar status-warn';
+    sm.textContent = '🎯 Take Profit alcanzado (+15%). Considerá parar o reducir tamaño.';
+  } else if (session.lastWasLoss && session.martingaleUsed) {
+    sb.className = 'status-bar status-stop';
+    sm.textContent = '⛔ Martingala perdida. No más operaciones hoy.';
+  } else if (session.lastWasLoss) {
+    sb.className = 'status-bar status-warn';
+    sm.textContent = '⚠ Última op: pérdida. Martingala disponible (opcional).';
+  } else {
+    sb.className = 'status-bar status-ok';
+    sm.textContent = '● Sesión activa · Capital: $' + session.capitalCurrent.toFixed(2) + ' · P&L: ' + (pnl >= 0 ? '+' : '') + pnlPct.toFixed(1) + '%';
+  }
+}
+
+function getStreak() {
+  if (session.ops.length === 0) return { label: '—', color: '' };
+  let count = 1;
+  const last = session.ops[session.ops.length - 1].result;
+  for (let i = session.ops.length - 2; i >= 0; i--) {
+    if (session.ops[i].result === last) count++;
+    else break;
+  }
+  if (last === 'win') return { label: count + ' WIN', color: 'green' };
+  return { label: count + ' LOSS', color: 'red' };
+}
+
+function resetSession() {
+  if (!confirm('¿Cerrar esta sesión y empezar una nueva?')) return;
+  session = { active: false, capitalStart: 0, capitalCurrent: 0, pct: 5, payout: 85, ops: [], martingaleAvailable: true, lastWasLoss: false, martingaleUsed: false };
+  document.getElementById('config-card').style.display = 'block';
+  document.getElementById('op-form-card').style.display = 'none';
+  document.getElementById('op-list-wrap').style.display = 'none';
+  document.getElementById('op-list').innerHTML = '';
+  document.getElementById('status-bar').className = 'status-bar status-ok';
+  document.getElementById('status-msg').textContent = 'Configurá el capital para comenzar';
+  ['m-capital','m-pnl','m-ops','m-streak','m-wr','m-next'].forEach(id => {
+    document.getElementById(id).textContent = id === 'm-ops' ? '0' : '—';
+    document.getElementById(id).className = 'metric-val';
+  });
+}
+
+// ===== CHECKLIST =====
+const checks = [
+  { text: 'El setup cumple mis criterios de entrada', sub: 'No entro por aburrimiento ni FOMO', critical: true },
+  { text: 'No estoy en racha negativa', sub: 'Menos de 2 pérdidas seguidas en la sesión', critical: true },
+  { text: 'No alcancé el stop diario (–10%)', sub: 'Si lo alcancé, el día está cerrado', critical: true },
+  { text: 'La operación va con la tendencia o señal clara', sub: 'Tengo confirmación del setup', critical: false },
+  { text: 'Sé exactamente cuánto voy a arriesgar', sub: 'El monto está calculado antes de entrar', critical: false },
+  { text: 'Estoy emocionalmente neutro', sub: 'Ni ansioso, ni eufórico, ni apurado', critical: true },
+  { text: 'No estoy operando para recuperar pérdidas', sub: 'El revenge trading destruye cuentas', critical: true },
+];
+let checkState = checks.map(() => false);
+
+function renderChecklist() {
+  const container = document.getElementById('checklist-items');
+  container.innerHTML = checks.map((c, i) => `
+    <div class="check-item ${checkState[i] ? 'checked' : ''}" onclick="toggleCheck(${i})">
+      <div class="check-box">
+        <span class="check-mark">✓</span>
+      </div>
+      <div>
+        <div class="check-text">${c.critical ? '<span style="color:var(--danger);margin-right:4px">*</span>' : ''}${c.text}</div>
+        <div class="check-sub">${c.sub}</div>
+      </div>
+    </div>
+  `).join('');
+  renderDecision();
+}
+
+function toggleCheck(i) {
+  checkState[i] = !checkState[i];
+  renderChecklist();
+}
+
+function renderDecision() {
+  const total = checks.length;
+  const done = checkState.filter(Boolean).length;
+  const criticals = checks.filter((c, i) => c.critical && !checkState[i]).length;
+  const box = document.getElementById('decision-box');
+
+  if (done === 0) { box.innerHTML = ''; return; }
+
+  if (criticals > 0) {
+    box.innerHTML = `<div class="decision decision-stop"><h2 style="color:var(--danger)">⛔ No operar</h2><p>Tenés ${criticals} criterio(s) crítico(s) sin cumplir. Esperá o cerrá la sesión.</p></div>`;
+  } else if (done < total) {
+    box.innerHTML = `<div class="decision decision-caution"><h2 style="color:var(--warning)">⚠ Proceder con cautela</h2><p>Cumplís los críticos pero faltan ${total - done} de ${total} criterios. Evaluá bien el setup.</p></div>`;
+  } else {
+    box.innerHTML = `<div class="decision decision-go"><h2 style="color:var(--accent)">✓ Podés operar</h2><p>Todos los criterios cumplidos. Ejecutá con disciplina.</p></div>`;
+  }
+}
+
+function resetChecklist() {
+  checkState = checks.map(() => false);
+  renderChecklist();
+}
+
+// ===== SIMULATOR (deterministico) =====
+function runSim() {
+  const cap0 = +document.getElementById('s-cap').value;
+  const opsD = +document.getElementById('s-ops').value;
+  const wr = +document.getElementById('s-wr').value / 100;
+  const pay = +document.getElementById('s-pay').value / 100;
+  const risk = +document.getElementById('s-risk').value / 100;
+  const days = +document.getElementById('s-days').value;
+
+  document.getElementById('s-cap-l').textContent = '$' + cap0;
+  document.getElementById('s-ops-l').textContent = opsD;
+  document.getElementById('s-wr-l').textContent = Math.round(wr * 100) + '%';
+  document.getElementById('s-pay-l').textContent = Math.round(pay * 100) + '%';
+  document.getElementById('s-risk-l').textContent = (+document.getElementById('s-risk').value) + '%';
+  document.getElementById('s-days-l').textContent = days;
+
+  // EV por op (determinístico)
+  const evPerOp = wr * pay - (1 - wr) * 1; // fracción del capital
+  const evPerDay = 1 + evPerOp * risk * opsD;
+
+  let cap = cap0;
+  const rows = [];
+  for (let d = 1; d <= days; d++) {
+    const before = cap;
+    cap = +(cap * Math.pow(evPerDay, 1)).toFixed(2);
+    // Adjust each op
+    let c = before;
+    for (let o = 0; o < opsD; o++) {
+      c += c * risk * evPerOp;
+    }
+    cap = +c.toFixed(2);
+    const pnl = +(cap - cap0).toFixed(2);
+    if (d % 5 === 0 || d === 1 || d === days) rows.push({ d, cap, pnl, pct: +((cap/cap0-1)*100).toFixed(1) });
+  }
+
+  const totalGain = +(cap - cap0).toFixed(2);
+  const totalPct = +((cap/cap0-1)*100).toFixed(1);
+  const evDayPct = +((evPerDay - 1) * 100).toFixed(2);
+
+  document.getElementById('sim-results').innerHTML = `
+    <div class="metric"><div class="metric-label">Capital final</div><div class="metric-val green">$${cap.toFixed(0)}</div></div>
+    <div class="metric"><div class="metric-label">Ganancia total</div><div class="metric-val ${totalGain>=0?'green':'red'}">${totalGain>=0?'+':''}$${totalGain.toFixed(0)}</div></div>
+    <div class="metric"><div class="metric-label">Retorno total</div><div class="metric-val ${totalPct>=0?'green':'red'}">${totalPct}%</div></div>
+    <div class="metric"><div class="metric-label">EV diario</div><div class="metric-val amber">+${evDayPct}%</div></div>
+    <div class="metric"><div class="metric-label">EV por operación</div><div class="metric-val">${+(evPerOp*100).toFixed(2)}%</div></div>
+    <div class="metric"><div class="metric-label">Días proyectados</div><div class="metric-val">${days}</div></div>
+  `;
+
+  document.getElementById('sim-table').innerHTML = `
+    <table>
+      <tr><th>Día</th><th>Capital</th><th>Ganancia</th><th>Retorno</th></tr>
+      ${rows.map(r => `
+        <tr>
+          <td>Día ${r.d}</td>
+          <td>$${r.cap.toFixed(2)}</td>
+          <td style="color:${r.pnl>=0?'var(--accent)':'var(--danger)'}">${r.pnl>=0?'+':''}$${r.pnl.toFixed(2)}</td>
+          <td style="color:${r.pct>=0?'var(--accent)':'var(--danger)'}">${r.pct}%</td>
+        </tr>
+      `).join('')}
+    </table>
+  `;
+}
+
+// ===== HISTORY =====
+function renderHistory() {
+  const hist = allOps;
+  if (hist.length === 0) {
+    document.getElementById('hist-metrics').innerHTML = '';
+    document.getElementById('hist-list').innerHTML = '<div style="color:var(--muted);text-align:center;padding:2rem;font-size:12px">Sin operaciones registradas</div>';
+    return;
+  }
+  const wins = hist.filter(o => o.result === 'win').length;
+  const totalPnl = hist.reduce((a, o) => a + o.amount, 0);
+  document.getElementById('hist-metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Total operaciones</div><div class="metric-val">${hist.length}</div></div>
+    <div class="metric"><div class="metric-label">Wins</div><div class="metric-val green">${wins}</div></div>
+    <div class="metric"><div class="metric-label">Losses</div><div class="metric-val red">${hist.length - wins}</div></div>
+    <div class="metric"><div class="metric-label">Win rate</div><div class="metric-val">${Math.round(wins/hist.length*100)}%</div></div>
+    <div class="metric"><div class="metric-label">P&L total</div><div class="metric-val ${totalPnl>=0?'green':'red'}">${totalPnl>=0?'+':''}$${totalPnl.toFixed(2)}</div></div>
+  `;
+  document.getElementById('hist-list').innerHTML = [...hist].reverse().map((o, i) => `
+    <div class="op-item">
+      <span class="op-num">${hist.length - i}</span>
+      <span>$${o.entry.toFixed(2)}${o.isMarti ? ' <span class="pill pill-amber">2×</span>' : ''}</span>
+      <span style="color:var(--muted)">→ $${o.capitalAfter.toFixed(2)}</span>
+      <span class="op-result ${o.result}">${o.result === 'win' ? '+$' + o.amount.toFixed(2) : '-$' + Math.abs(o.amount).toFixed(2)}</span>
+      <span class="pill ${o.result === 'win' ? 'pill-green' : 'pill-red'}">${o.result === 'win' ? 'WIN' : 'LOSS'}</span>
+      <span></span>
+    </div>
+  `).join('');
+}
+
+function clearHistory() {
+  if (!confirm('¿Borrar todo el historial? Esta acción es irreversible.')) return;
+  allOps = [];
+  localStorage.removeItem('binaryops_history');
+  renderHistory();
+}
+
+// ===== STAGES =====
+const stageData = [
+  {
+    label: 'Etapa 1 — Consolidación',
+    badge: 'pill-muted',
+    desc: 'Punto de partida. El objetivo no es ganar mucho, es no destruir la cuenta mientras aprendés el sistema.',
+    rows: [
+      ['Capital', 'Inicio hasta +50% del inicial'],
+      ['Entrada por op', '5% del capital actual'],
+      ['Martingala', '1× permitida tras pérdida'],
+      ['Stop diario', '–10% del capital de sesión'],
+      ['Take profit', '+15% del capital de sesión'],
+      ['Drawdown cuenta', '–20% desde máximo histórico'],
+    ],
+    note: 'No escales el porcentaje hasta tener al menos 2 semanas consecutivas de resultados positivos y sin haber alcanzado el stop diario más de una vez. La consistencia vale más que el tamaño de la ganancia.',
+    accentClass: 'card-accent-blue'
+  },
+  {
+    label: 'Etapa 2 — Crecimiento',
+    badge: 'pill-blue',
+    desc: 'Ya demostraste consistencia. El interés compuesto empieza a trabajar a mayor velocidad.',
+    rows: [
+      ['Capital', '+50% a +150% del capital inicial'],
+      ['Entrada por op', '6% al llegar a +50%, 7% al llegar a +100%'],
+      ['Martingala', '1× permitida con capital de sesión'],
+      ['Stop diario', '–10%'],
+      ['Take profit', '+20%'],
+      ['Drawdown cuenta', '–20%'],
+    ],
+    note: 'Subís el porcentaje de entrada gradualmente. No lo hacés de golpe: 5% → 6% al llegar a +50%, → 7% al llegar a +100%. Cada escalón requiere un hito de capital real.',
+    accentClass: 'card-accent-blue'
+  },
+  {
+    label: 'Etapa 3 — Aceleración',
+    badge: 'pill-amber',
+    desc: 'La cuenta tiene peso. Cada operación mueve más en valor absoluto. El foco cambia: proteger las ganancias acumuladas.',
+    rows: [
+      ['Capital', '+150% a +400% del inicial'],
+      ['Entrada por op', '7–8% del capital actual'],
+      ['Martingala', 'Opcional — evaluar eliminarla'],
+      ['Stop diario', '–8% (más estricto)'],
+      ['Take profit', '+25%'],
+      ['Drawdown cuenta', '–15% (más estricto)'],
+    ],
+    note: 'En esta etapa es recomendable reducir o eliminar la martingala. Con una cuenta grande, una secuencia de pérdidas duele más en valor absoluto. La protección pesa más que la recuperación rápida.',
+    accentClass: 'card-accent-amber'
+  },
+  {
+    label: 'Etapa 4 — Preservación',
+    badge: 'pill-green',
+    desc: 'Llegaste lejos. La prioridad ahora es no perder lo construido. Volvés al 5% inicial deliberadamente.',
+    rows: [
+      ['Capital', '+400% o más del inicial'],
+      ['Entrada por op', '5% — igual que al inicio'],
+      ['Martingala', 'No recomendada'],
+      ['Stop diario', '–6% (muy estricto)'],
+      ['Take profit', '+15%'],
+      ['Drawdown cuenta', '–10%'],
+    ],
+    note: 'La paradoja: cuando más grande es la cuenta, más conservador es el sistema. El 5% sobre un capital grande ya es una cifra importante en absoluto. El objetivo es mantener lo ganado y crecer de forma sostenida.',
+    accentClass: 'card-accent-green'
+  }
+];
+
+function showStage(i) {
+  document.querySelectorAll('.stage-tab').forEach((t, j) => t.classList.toggle('active', j === i));
+  const s = stageData[i];
+  document.getElementById('stage-card').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+      <h2 style="margin:0">${s.label}</h2>
+      <span class="pill ${s.badge}">${['Inicio','Crecimiento','Avanzado','Elite'][i]}</span>
+    </div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:1rem">${s.desc}</p>
+    <table style="margin-bottom:1rem">
+      <tr><th>Parámetro</th><th>Valor</th></tr>
+      ${s.rows.map(r => `<tr><td style="color:var(--muted)">${r[0]}</td><td><strong>${r[1]}</strong></td></tr>`).join('')}
+    </table>
+    <div style="background:var(--bg3);border-radius:6px;padding:.75rem 1rem;font-size:12px;color:var(--muted);border-left:2px solid var(--accent)">
+      <strong style="color:var(--text)">Nota clave</strong><br>${s.note}
+    </div>
+  `;
+}
+
+// ===== INIT =====
+runSim();
+renderChecklist();
+showStage(0);
+</script>
+</body>
+</html>
