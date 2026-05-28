@@ -172,7 +172,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
 .sim-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 1rem; }
 
 /* Operations log */
-.op-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 1rem; }
+.op-form { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 1.5rem; }
 .form-group { display: flex; flex-direction: column; gap: 4px; }
 .form-group label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
 input[type=number], input[type=text], select {
@@ -210,16 +210,21 @@ select option { background: var(--bg2); }
 .op-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
 .op-item {
   display: grid;
-  grid-template-columns: 28px 1fr 80px 80px 80px 28px;
+  grid-template-columns: 1.5fr 1.5fr 1fr;
   align-items: center;
-  gap: 8px;
-  padding: .6rem .75rem;
+  gap: 12px;
+  padding: .75rem 1rem;
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 12px;
+  transition: border-color .15s, background .15s;
 }
-.op-num { color: var(--muted); font-size: 11px; }
+.op-item:hover {
+  border-color: var(--border2);
+  background: var(--bg3);
+}
+.op-num { color: var(--muted); font-size: 11px; margin-right: 4px; }
 .op-result { text-align: right; font-weight: 500; }
 .op-result.win { color: var(--accent); }
 .op-result.loss { color: var(--danger); }
@@ -299,8 +304,9 @@ select option { background: var(--bg2); }
   .sidebar { display: none; }
   .main { padding: 1.5rem 1rem; }
   .op-form { grid-template-columns: 1fr 1fr; }
+  .op-form > .btn { grid-column: span 2; }
   .sim-results { grid-template-columns: 1fr 1fr; }
-  .op-item { grid-template-columns: 28px 1fr 70px 70px 28px; }
+  .op-item { grid-template-columns: 1fr; gap: 8px; }
 }
 </style>
 </head>
@@ -354,7 +360,8 @@ select option { background: var(--bg2); }
           <label>Payout (%)</label>
           <input type="number" id="session-payout" value="85" min="50" max="99" style="width:90px" oninput="updateSessionConfig()">
         </div>
-        <button class="btn btn-primary" onclick="initSession()">Iniciar sesión</button>
+        <button class="btn btn-primary" id="start-session-btn" onclick="initSession()">Iniciar sesión</button>
+        <span class="pill pill-green" id="active-session-indicator" style="display:none; padding: 8px 12px; font-weight: bold; border-radius: 6px; letter-spacing: 0.05em;">SESIÓN ACTIVA</span>
       </div>
     </div>
 
@@ -397,8 +404,18 @@ select option { background: var(--bg2); }
       <h3>Registrar operación</h3>
       <div class="op-form">
         <div class="form-group">
+          <label>Divisa</label>
+          <select id="op-pair">
+            <!-- Se poblará con JS -->
+          </select>
+        </div>
+        <div class="form-group">
           <label>Entrada ($)</label>
-          <input type="number" id="op-entry" min="0.01" step="0.01" placeholder="0.00">
+          <input type="number" id="op-entry" min="0.01" step="0.01" placeholder="0.00" oninput="calcOpResult()">
+        </div>
+        <div class="form-group">
+          <label>Payout (%)</label>
+          <input type="number" id="op-payout" min="10" max="100" value="85" oninput="calcOpResult()">
         </div>
         <div class="form-group">
           <label>Resultado</label>
@@ -575,19 +592,182 @@ select option { background: var(--bg2); }
 
 <script>
 // ===== STATE =====
-let session = {
-  active: false,
-  capitalStart: 0,
-  capitalCurrent: 0,
-  pct: 5,
-  payout: 85,
-  ops: [],
-  martingaleAvailable: true,
-  lastWasLoss: false,
-  martingaleUsed: false
-};
+const currencyPairs = [
+  "AUD/CAD",
+  "AUD/CHF",
+  "AUD/JPY",
+  "AUD/NZD (OTC)",
+  "AUD/USD",
+  "CAD/CHF (OTC)",
+  "CAD/JPY",
+  "CHF/JPY",
+  "EUR/AUD",
+  "EUR/CAD",
+  "EUR/CHF",
+  "EUR/GBP",
+  "EUR/JPY",
+  "EUR/NZD (OTC)",
+  "EUR/USD",
+  "GBP/AUD",
+  "GBP/CAD",
+  "GBP/CHF",
+  "GBP/JPY",
+  "GBP/NZD (OTC)",
+  "GBP/USD",
+  "NZD/CAD (OTC)",
+  "NZD/CHF (OTC)",
+  "NZD/JPY (OTC)",
+  "NZD/USD (OTC)",
+  "USD/ARS (OTC)",
+  "USD/BDT (OTC)",
+  "USD/BRL (OTC)",
+  "USD/CAD",
+  "USD/CHF",
+  "USD/COP (OTC)",
+  "USD/DZD (OTC)",
+  "USD/EGP (OTC)",
+  "USD/IDR (OTC)",
+  "USD/INR (OTC)",
+  "USD/JPY",
+  "USD/MXN (OTC)",
+  "USD/NGN (OTC)",
+  "USD/PHP (OTC)",
+  "USD/PKR (OTC)",
+  "USD/ZAR (OTC)"
+];
+
+const todaySeedOps = [
+  { n: 1, pair: "USD/INR (OTC)", entry: 5.81, payout: 81, result: "win", amount: 4.71, capitalBefore: 116.11, capitalAfter: 120.82, isMarti: false, ts: 1777382042000 },
+  { n: 2, pair: "USD/DZD (OTC)", entry: 6.04, payout: 77, result: "loss", amount: -6.04, capitalBefore: 120.82, capitalAfter: 114.78, isMarti: false, ts: 1777382280000 },
+  { n: 3, pair: "USD/DZD (OTC)", entry: 11.48, payout: 77, result: "win", amount: 8.84, capitalBefore: 114.78, capitalAfter: 123.62, isMarti: true, ts: 1777382330000 },
+  { n: 4, pair: "USD/PKR (OTC)", entry: 6.18, payout: 84, result: "win", amount: 5.19, capitalBefore: 123.62, capitalAfter: 128.81, isMarti: false, ts: 1777382640000 },
+  { n: 5, pair: "USD/MXN (OTC)", entry: 6.44, payout: 77, result: "win", amount: 4.96, capitalBefore: 128.81, capitalAfter: 133.77, isMarti: false, ts: 1777383366000 }
+];
 
 let allOps = JSON.parse(localStorage.getItem('binaryops_history') || '[]');
+
+// Seed global history
+const existingTimestamps = allOps.map(o => o.ts);
+const seedsToAdd = todaySeedOps.filter(o => !existingTimestamps.includes(o.ts));
+if (seedsToAdd.length > 0) {
+  const formattedSeeds = seedsToAdd.map(o => ({ ...o, sessionStart: 116.11 }));
+  allOps = [...allOps, ...formattedSeeds];
+  allOps.sort((a, b) => a.ts - b.ts);
+  localStorage.setItem('binaryops_history', JSON.stringify(allOps));
+}
+
+// Restore active session or seed today's session if not present
+let session = JSON.parse(localStorage.getItem('binaryops_session') || 'null');
+if (!session) {
+  session = {
+    active: true,
+    capitalStart: 116.11,
+    capitalCurrent: 133.77,
+    pct: 5,
+    payout: 77,
+    ops: todaySeedOps,
+    martingaleAvailable: true,
+    lastWasLoss: false,
+    martingaleUsed: true
+  };
+  localStorage.setItem('binaryops_session', JSON.stringify(session));
+}
+
+// ===== HELPERS =====
+function formatUTC3(timestamp) {
+  if (!timestamp) return '—';
+  try {
+    const options = {
+      timeZone: 'America/Argentina/Buenos_Aires',
+      year: '2-digit',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    };
+    return new Intl.DateTimeFormat('es-AR', options).format(new Date(timestamp));
+  } catch (e) {
+    return new Date(timestamp).toLocaleString();
+  }
+}
+
+function getCycles(ops) {
+  const cycles = [];
+  let currentCycle = null;
+  
+  for (const op of ops) {
+    if (op.isMarti) {
+      if (currentCycle) {
+        currentCycle.ops.push(op);
+        currentCycle.amount += op.amount;
+        currentCycle.result = op.result;
+      } else {
+        currentCycle = { ops: [op], amount: op.amount, result: op.result };
+        cycles.push(currentCycle);
+        currentCycle = null;
+      }
+    } else {
+      if (currentCycle) {
+        currentCycle = null;
+      }
+      currentCycle = { ops: [op], amount: op.amount, result: op.result };
+      cycles.push(currentCycle);
+      if (op.result === 'win') {
+        currentCycle = null;
+      }
+    }
+  }
+  return cycles;
+}
+
+function buildOpRowHTML(o, index, isHistory) {
+  return `
+    <div class="op-item">
+      <!-- Columna 1: Índice, Par y Fecha/Hora -->
+      <div style="display:flex; flex-direction:column; gap:2px">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap">
+          <span class="op-num">#${index}</span>
+          <strong style="color:var(--text); font-size:13px; letter-spacing:-0.01em">${o.pair || '—'}</strong>
+          ${o.isMarti ? '<span class="pill pill-amber" style="padding: 1px 4px; font-size: 9px; line-height: 1">2×</span>' : ''}
+        </div>
+        <span style="color:var(--muted); font-size:10px">${formatUTC3(o.ts)}</span>
+      </div>
+      
+      <!-- Columna 2: Detalles monetarios -->
+      <div style="display:flex; flex-direction:column; gap:2px; text-align:left">
+        <div>
+          <span style="color:var(--muted)">Entrada:</span>
+          <strong>$${o.entry.toFixed(2)}</strong>
+          <span style="color:var(--muted); font-size:11px; margin-left:4px">(${o.payout || 85}%)</span>
+        </div>
+        <div style="font-size:11px; color:var(--muted)">
+          Saldo: $${o.capitalBefore !== undefined ? o.capitalBefore.toFixed(2) : '—'} → $${o.capitalAfter.toFixed(2)}
+        </div>
+      </div>
+
+      <!-- Columna 3: Resultado neto e Insignia -->
+      <div style="display:flex; align-items:center; gap:10px; justify-content:flex-end">
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px">
+          <span class="op-result ${o.result}" style="font-size:13px; font-weight:600">
+            ${o.result === 'win' ? '+$' + o.amount.toFixed(2) : '-$' + Math.abs(o.amount).toFixed(2)}
+          </span>
+          <span class="pill ${o.result === 'win' ? 'pill-green' : 'pill-red'}" style="font-size: 9px; padding: 1px 6px;">
+            ${o.result === 'win' ? 'WIN' : 'LOSS'}
+          </span>
+        </div>
+        ${isHistory ? '' : `<button class="op-del" onclick="deleteOp(${o.n})">✕</button>`}
+      </div>
+    </div>
+  `;
+}
+
+function populatePairs() {
+  const select = document.getElementById('op-pair');
+  if (!select) return;
+  select.innerHTML = currencyPairs.map(p => `<option value="${p}">${p}</option>`).join('');
+}
 
 // ===== NAVIGATION =====
 function goTo(id) {
@@ -617,18 +797,32 @@ function initSession() {
     lastWasLoss: false,
     martingaleUsed: false
   };
-  document.getElementById('config-card').style.display = 'none';
+
+  // Config card stays visible, but disable starting capital and hide main button
+  document.getElementById('session-cap').disabled = true;
+  document.getElementById('start-session-btn').style.display = 'none';
+  document.getElementById('active-session-indicator').style.display = 'inline-block';
+
   document.getElementById('op-form-card').style.display = 'block';
   document.getElementById('op-list-wrap').style.display = 'block';
+
+  // Set form's default payout to match session payout
+  document.getElementById('op-payout').value = pay;
+
   updateSessionUI();
   suggestEntry();
+  localStorage.setItem('binaryops_session', JSON.stringify(session));
 }
 
 function updateSessionConfig() {
   if (!session.active) return;
   session.pct = parseFloat(document.getElementById('session-pct').value) || 5;
   session.payout = parseFloat(document.getElementById('session-payout').value) || 85;
+  document.getElementById('op-payout').value = session.payout;
   updateSessionUI();
+  suggestEntry();
+  calcOpResult();
+  localStorage.setItem('binaryops_session', JSON.stringify(session));
 }
 
 function suggestEntry() {
@@ -652,8 +846,9 @@ function useMartingale() {
 function calcOpResult() {
   const entry = parseFloat(document.getElementById('op-entry').value) || 0;
   const result = document.getElementById('op-result').value;
+  const opPayout = parseFloat(document.getElementById('op-payout').value) || session.payout;
   if (result === 'win') {
-    document.getElementById('op-amount').value = +(entry * session.payout / 100).toFixed(2);
+    document.getElementById('op-amount').value = +(entry * opPayout / 100).toFixed(2);
   } else {
     document.getElementById('op-amount').value = (-entry).toFixed(2);
   }
@@ -661,7 +856,9 @@ function calcOpResult() {
 
 function addOp() {
   if (!session.active) return;
+  const pair = document.getElementById('op-pair').value;
   const entry = parseFloat(document.getElementById('op-entry').value);
+  const opPayout = parseFloat(document.getElementById('op-payout').value) || session.payout;
   const result = document.getElementById('op-result').value;
   const amount = parseFloat(document.getElementById('op-amount').value);
   if (!entry || entry <= 0) return;
@@ -672,7 +869,9 @@ function addOp() {
 
   const op = {
     n: session.ops.length + 1,
+    pair: pair,
     entry: entry,
+    payout: opPayout,
     result: result,
     amount: amount,
     capitalBefore: session.capitalCurrent,
@@ -689,6 +888,7 @@ function addOp() {
   // Save to global history
   allOps.push({ ...op, sessionStart: session.capitalStart });
   localStorage.setItem('binaryops_history', JSON.stringify(allOps));
+  localStorage.setItem('binaryops_session', JSON.stringify(session));
 
   renderOps();
   updateSessionUI();
@@ -703,8 +903,25 @@ function deleteOp(n) {
   const op = session.ops[idx];
   session.capitalCurrent = op.capitalBefore;
   session.ops.splice(idx, 1);
-  // reindex
+  
+  // Re-index and update martingale status
   session.ops.forEach((o, i) => o.n = i + 1);
+  
+  if (session.ops.length === 0) {
+    session.lastWasLoss = false;
+    session.martingaleUsed = false;
+  } else {
+    const lastOp = session.ops[session.ops.length - 1];
+    session.lastWasLoss = lastOp.result === 'loss';
+    session.martingaleUsed = session.ops.some(o => o.isMarti);
+  }
+  
+  localStorage.setItem('binaryops_session', JSON.stringify(session));
+  
+  // Update global history: filter out deleted op
+  allOps = allOps.filter(o => o.ts !== op.ts);
+  localStorage.setItem('binaryops_history', JSON.stringify(allOps));
+
   updateSessionUI();
   renderOps();
   suggestEntry();
@@ -712,20 +929,11 @@ function deleteOp(n) {
 
 function renderOps() {
   const list = document.getElementById('op-list');
-  if (session.ops.length === 0) { list.innerHTML = '<div style="color:var(--muted);text-align:center;padding:1.5rem;font-size:12px">Sin operaciones aún</div>'; return; }
-  list.innerHTML = [...session.ops].reverse().map(o => `
-    <div class="op-item">
-      <span class="op-num">#${o.n}</span>
-      <span>
-        ${o.isMarti ? '<span class="pill pill-amber" style="margin-right:4px">2×</span>' : ''}
-        $${o.entry.toFixed(2)} entrada
-      </span>
-      <span style="color:var(--muted)">→ $${o.capitalAfter.toFixed(2)}</span>
-      <span class="op-result ${o.result}">${o.result === 'win' ? '+$' + o.amount.toFixed(2) : '-$' + Math.abs(o.amount).toFixed(2)}</span>
-      <span class="pill ${o.result === 'win' ? 'pill-green' : 'pill-red'}">${o.result === 'win' ? 'WIN' : 'LOSS'}</span>
-      <button class="op-del" onclick="deleteOp(${o.n})">✕</button>
-    </div>
-  `).join('');
+  if (session.ops.length === 0) { 
+    list.innerHTML = '<div style="color:var(--muted);text-align:center;padding:1.5rem;font-size:12px">Sin operaciones aún</div>'; 
+    return; 
+  }
+  list.innerHTML = [...session.ops].reverse().map(o => buildOpRowHTML(o, o.n, false)).join('');
 }
 
 function updateSessionUI() {
@@ -734,6 +942,9 @@ function updateSessionUI() {
   const pnlPct = (pnl / session.capitalStart * 100);
   const wins = session.ops.filter(o => o.result === 'win').length;
   const wr = session.ops.length > 0 ? Math.round(wins / session.ops.length * 100) : 0;
+  const cycles = getCycles(session.ops);
+  const cycleWins = cycles.filter(c => c.result === 'win').length;
+  const cycleWr = cycles.length > 0 ? Math.round(cycleWins / cycles.length * 100) : 0;
   const streak = getStreak();
 
   document.getElementById('m-capital').textContent = '$' + session.capitalCurrent.toFixed(2);
@@ -746,7 +957,9 @@ function updateSessionUI() {
   document.getElementById('m-ops').textContent = session.ops.length;
   document.getElementById('m-streak').textContent = streak.label;
   document.getElementById('m-streak').className = 'metric-val ' + streak.color;
-  document.getElementById('m-wr').textContent = session.ops.length > 0 ? wr + '%' : '—';
+  document.getElementById('m-wr').innerHTML = session.ops.length > 0 
+    ? `${cycleWr}% <span style="font-size:10px; color:var(--muted); font-weight:normal; display:block">Op: ${wr}%</span>` 
+    : '—';
   document.getElementById('m-next').textContent = '$' + (session.capitalCurrent * session.pct / 100).toFixed(2);
 
   // Status bar
@@ -787,13 +1000,35 @@ function getStreak() {
 
 function resetSession() {
   if (!confirm('¿Cerrar esta sesión y empezar una nueva?')) return;
-  session = { active: false, capitalStart: 0, capitalCurrent: 0, pct: 5, payout: 85, ops: [], martingaleAvailable: true, lastWasLoss: false, martingaleUsed: false };
-  document.getElementById('config-card').style.display = 'block';
+  session = { 
+    active: false, 
+    capitalStart: 0, 
+    capitalCurrent: 0, 
+    pct: 5, 
+    payout: 85, 
+    ops: [], 
+    martingaleAvailable: true, 
+    lastWasLoss: false, 
+    martingaleUsed: false 
+  };
+  localStorage.removeItem('binaryops_session');
+  
+  // Reset inputs & indicators
+  document.getElementById('session-cap').disabled = false;
+  document.getElementById('session-cap').value = 200;
+  document.getElementById('session-pct').value = 5;
+  document.getElementById('session-payout').value = 85;
+  
+  document.getElementById('start-session-btn').style.display = 'inline-block';
+  document.getElementById('active-session-indicator').style.display = 'none';
+  
   document.getElementById('op-form-card').style.display = 'none';
   document.getElementById('op-list-wrap').style.display = 'none';
   document.getElementById('op-list').innerHTML = '';
+  
   document.getElementById('status-bar').className = 'status-bar status-ok';
   document.getElementById('status-msg').textContent = 'Configurá el capital para comenzar';
+  
   ['m-capital','m-pnl','m-ops','m-streak','m-wr','m-next'].forEach(id => {
     document.getElementById(id).textContent = id === 'm-ops' ? '0' : '—';
     document.getElementById(id).className = 'metric-val';
@@ -927,24 +1162,19 @@ function renderHistory() {
     return;
   }
   const wins = hist.filter(o => o.result === 'win').length;
+  const wr = hist.length > 0 ? Math.round(wins / hist.length * 100) : 0;
   const totalPnl = hist.reduce((a, o) => a + o.amount, 0);
+  const cycles = getCycles(hist);
+  const cycleWins = cycles.filter(c => c.result === 'win').length;
+  const cycleWr = cycles.length > 0 ? Math.round(cycleWins / cycles.length * 100) : 0;
   document.getElementById('hist-metrics').innerHTML = `
     <div class="metric"><div class="metric-label">Total operaciones</div><div class="metric-val">${hist.length}</div></div>
     <div class="metric"><div class="metric-label">Wins</div><div class="metric-val green">${wins}</div></div>
     <div class="metric"><div class="metric-label">Losses</div><div class="metric-val red">${hist.length - wins}</div></div>
-    <div class="metric"><div class="metric-label">Win rate</div><div class="metric-val">${Math.round(wins/hist.length*100)}%</div></div>
+    <div class="metric"><div class="metric-label">Win rate</div><div class="metric-val">${cycleWr}% <span style="font-size:10px; color:var(--muted); font-weight:normal; display:block">Op: ${wr}%</span></div></div>
     <div class="metric"><div class="metric-label">P&L total</div><div class="metric-val ${totalPnl>=0?'green':'red'}">${totalPnl>=0?'+':''}$${totalPnl.toFixed(2)}</div></div>
   `;
-  document.getElementById('hist-list').innerHTML = [...hist].reverse().map((o, i) => `
-    <div class="op-item">
-      <span class="op-num">${hist.length - i}</span>
-      <span>$${o.entry.toFixed(2)}${o.isMarti ? ' <span class="pill pill-amber">2×</span>' : ''}</span>
-      <span style="color:var(--muted)">→ $${o.capitalAfter.toFixed(2)}</span>
-      <span class="op-result ${o.result}">${o.result === 'win' ? '+$' + o.amount.toFixed(2) : '-$' + Math.abs(o.amount).toFixed(2)}</span>
-      <span class="pill ${o.result === 'win' ? 'pill-green' : 'pill-red'}">${o.result === 'win' ? 'WIN' : 'LOSS'}</span>
-      <span></span>
-    </div>
-  `).join('');
+  document.getElementById('hist-list').innerHTML = [...hist].reverse().map((o, i) => buildOpRowHTML(o, hist.length - i, true)).join('');
 }
 
 function clearHistory() {
@@ -1038,6 +1268,33 @@ function showStage(i) {
 }
 
 // ===== INIT =====
+populatePairs();
+if (session.active) {
+  // Restore UI state for active session
+  document.getElementById('session-cap').value = session.capitalStart;
+  document.getElementById('session-cap').disabled = true;
+  document.getElementById('session-pct').value = session.pct;
+  document.getElementById('session-payout').value = session.payout;
+  document.getElementById('start-session-btn').style.display = 'none';
+  document.getElementById('active-session-indicator').style.display = 'inline-block';
+  
+  document.getElementById('op-form-card').style.display = 'block';
+  document.getElementById('op-list-wrap').style.display = 'block';
+  
+  document.getElementById('op-payout').value = session.payout;
+  
+  updateSessionUI();
+  renderOps();
+  suggestEntry();
+} else {
+  // Standard initial state
+  document.getElementById('session-cap').disabled = false;
+  document.getElementById('start-session-btn').style.display = 'inline-block';
+  document.getElementById('active-session-indicator').style.display = 'none';
+  document.getElementById('op-form-card').style.display = 'none';
+  document.getElementById('op-list-wrap').style.display = 'none';
+}
+
 runSim();
 renderChecklist();
 showStage(0);
